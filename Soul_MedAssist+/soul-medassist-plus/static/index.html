@@ -388,21 +388,56 @@
     setInterval(updateClock, 1000);
     updateClock();
 
+    const PLACEHOLDERS = {
+      "en-IN": "e.g., Patient fell from a bike 20 mins ago, scratch on shoulder, puked once, feeling dizzy, shocked and scared, legs shaking...",
+      "hi-IN": "उदा. मरीज 20 मिनट पहले बाइक से गिर गया, कंधे पर खरोंच है, एक बार उल्टी हुई, चक्कर आ रहे हैं, घबराया हुआ है...",
+      "mr-IN": "उदा. रुग्ण 20 मिनिटांपूर्वी बाईकवरून पडला, खांद्यावर ओरखडे आहेत, एकदा उलटी झाली, चक्कर येत आहे, पाय थरथरत आहेत..."
+    };
+
     function setPreset(key) {
       document.getElementById("narrativeInput").value = PRESETS[key];
+      clearImage();
     }
 
     function handleImageSelect(event) {
       const file = event.target.files?.[0];
       if (!file) return;
+      if (file.type && !file.type.startsWith("image/")) {
+        return toast("Please select a valid image (JPG, PNG, WebP).");
+      }
       const reader = new FileReader();
       reader.onload = () => {
-        const dataUrl = reader.result;
-        selectedImageMime = file.type || "image/jpeg";
-        selectedImageB64 = dataUrl.split(",")[1];
-        document.getElementById("imagePreview").src = dataUrl;
-        document.getElementById("imageName").textContent = file.name;
-        document.getElementById("imagePreviewWrap").classList.remove("hidden");
+        const img = new Image();
+        img.onload = () => {
+          // Scale down high-resolution smartphone images (e.g. 12MP+) to max 1600px for instant upload
+          const maxDim = 1600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const mime = "image/jpeg";
+          const dataUrl = canvas.toDataURL(mime, 0.88);
+          selectedImageMime = mime;
+          selectedImageB64 = dataUrl.split(",")[1];
+          document.getElementById("imagePreview").src = dataUrl;
+          const kb = Math.round((selectedImageB64.length * 0.75) / 1024);
+          document.getElementById("imageName").textContent = `${file.name} (${kb} KB)`;
+          document.getElementById("imagePreviewWrap").classList.remove("hidden");
+          toast("Prescription / scan ready for multimodal analysis.");
+        };
+        img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
@@ -452,7 +487,7 @@
                 <div class="text-[11px] truncate" style="color: var(--muted)">${esc(doc.current_location)} · Ext <span class="mono">${esc(doc.extension)}</span></div>
               </div>
             </div>
-            <select onchange="changeStatus('${esc(doc.doctor_id)}', this.value)" class="status-select ${cls}" aria-label="Status for ${esc(doc.name)}">
+            <select onchange="this.className='status-select ' + (this.value==='Available'?'st-available':this.value==='In Surgery'?'st-surgery':'st-ward'); changeStatus('${esc(doc.doctor_id)}', this.value)" class="status-select ${cls}" aria-label="Status for ${esc(doc.name)}">
               <option value="Available" ${doc.status === "Available" ? "selected" : ""}>Available</option>
               <option value="In Surgery" ${doc.status === "In Surgery" ? "selected" : ""}>In Surgery</option>
               <option value="In Another Ward" ${doc.status === "In Another Ward" ? "selected" : ""}>In Another Ward</option>
@@ -462,19 +497,44 @@
     }
 
     async function changeStatus(doctorId, newStatus) {
-      await fetch(`/api/roster/${doctorId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus })
-      });
-      await loadRoster();
-      toast("Roster updated. Re-run intake to see the new assignment.");
+      try {
+        const res = await fetch(`/api/roster/${doctorId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Failed to update status");
+        }
+        const data = await res.json();
+        fullRoster = data.doctors;
+        filterRoster();
+
+        // Check if the currently displayed primary assigned doctor was just toggled
+        if (latestDecision && latestDecision.primary_assigned_doctor && latestDecision.primary_assigned_doctor.doctor_id === doctorId) {
+          latestDecision.primary_assigned_doctor.status = newStatus;
+          const statusBadge = document.getElementById("primaryStatus");
+          if (statusBadge) {
+            statusBadge.textContent = `${newStatus} (Re-run intake)`;
+            statusBadge.className = newStatus === "Available"
+              ? "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/20 text-white"
+              : "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-red-500/90 text-white animate-pulse";
+          }
+          toast(`⚠️ Primary doctor marked as ${newStatus}. Re-run intake to assign the next available specialist.`);
+        } else {
+          toast(`Roster updated (${newStatus}). Re-run intake to route to available doctors.`);
+        }
+      } catch (e) {
+        toast("Error updating roster: " + e.message);
+        await loadRoster();
+      }
     }
 
     async function runTriage() {
       const narrative = document.getElementById("narrativeInput").value.trim();
       if (!narrative && !selectedImageB64) return toast("Enter patient details or upload a photo first.");
-      lastNarrative = narrative || "[Image scan submitted]";
+      lastNarrative = narrative || (`[Prescription/Scan Image: ${document.getElementById("imageName").textContent || "uploaded"}]`);
 
       const btn = document.getElementById("analyzeBtn");
       btn.disabled = true;
@@ -668,18 +728,57 @@
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) return toast("Voice dictation is supported in Chrome/Edge.");
       const btn = document.getElementById("micBtn");
-      if (recognition) { recognition.stop(); return; }
-      recognition = new SR();
-      recognition.lang = document.getElementById("voiceLang").value;
-      recognition.onstart = () => { btn.classList.add("recording"); btn.textContent = "● Listening…"; };
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        const box = document.getElementById("narrativeInput");
-        box.value = box.value ? box.value + " " + transcript : transcript;
-      };
-      recognition.onend = () => { recognition = null; btn.classList.remove("recording"); btn.textContent = "🎙️ Voice"; };
-      recognition.start();
+      if (recognition) {
+        recognition.stop();
+        return;
+      }
+      try {
+        recognition = new SR();
+        recognition.lang = document.getElementById("voiceLang").value;
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.onstart = () => {
+          btn.classList.add("recording");
+          btn.textContent = "● Listening…";
+        };
+        recognition.onresult = (event) => {
+          let transcript = "";
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            transcript += event.results[i][0].transcript;
+          }
+          if (transcript.trim()) {
+            const box = document.getElementById("narrativeInput");
+            box.value = box.value ? box.value.trim() + " " + transcript.trim() : transcript.trim();
+          }
+        };
+        recognition.onerror = (event) => {
+          if (event.error !== "no-speech") {
+            toast("Voice recognition error: " + event.error);
+          }
+        };
+        recognition.onend = () => {
+          recognition = null;
+          btn.classList.remove("recording");
+          btn.textContent = "🎙️ Voice";
+        };
+        recognition.start();
+      } catch (err) {
+        toast("Could not activate microphone: " + err.message);
+        recognition = null;
+        btn.classList.remove("recording");
+        btn.textContent = "🎙️ Voice";
+      }
     }
+
+    document.getElementById("voiceLang").addEventListener("change", (e) => {
+      const lang = e.target.value;
+      const placeholder = PLACEHOLDERS[lang] || PLACEHOLDERS["en-IN"];
+      document.getElementById("narrativeInput").placeholder = placeholder;
+      if (recognition) {
+        recognition.stop();
+      }
+      toast(`Language switched to ${e.target.selectedOptions[0].text}. Dictate or type in this language.`);
+    });
 
     loadRoster();
     loadLogs();

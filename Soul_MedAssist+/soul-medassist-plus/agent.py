@@ -2,6 +2,7 @@ import base64
 import json
 import os
 import time
+from pathlib import Path
 from typing import Literal, Optional
 from dotenv import load_dotenv
 from google import genai
@@ -10,10 +11,13 @@ from pydantic import BaseModel, Field
 
 load_dotenv()
 
+BASE_DIR = Path(__file__).resolve().parent
+ROSTER_PATH = BASE_DIR / "roster.json"
+
 
 def get_hospital_doctors() -> list[dict]:
     """Fetches the real-time list of all hospital doctors, specialties, locations, and live duty statuses."""
-    with open("roster.json", "r", encoding="utf-8") as f:
+    with open(ROSTER_PATH, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -59,9 +63,16 @@ You are Soul MedAssist+, an autonomous clinical triage and doctor-assignment cop
 Rules:
 1. Inspect the provided live hospital roster and every doctor's real-time status carefully.
 2. Identify hidden clinical red flags (e.g., post-trauma vomiting and dizziness signal possible concussion/intracranial injury, outranking minor abrasions; insect bite with fever/neck soreness signals possible envenomation or systemic infection).
-3. Independently assign the SINGLE best available doctor (`status == "Available"`). Do NOT assign a doctor whose status is "In Surgery" or "In Another Ward" as primary if a qualified "Available" specialist can stabilize/manage the patient immediately; list an unavailable specialist only as backup if clinically relevant.
+3. Strict Availability Enforcement:
+   - The primary assigned doctor (`primary_assigned_doctor`) MUST strictly have `status == "Available"` in the live roster.
+   - NEVER assign any doctor whose status is "In Surgery" or "In Another Ward" as the primary doctor under any circumstance.
+   - If all direct sub-specialists for the patient's condition are currently "In Surgery" or "In Another Ward", immediately assign the best available Emergency Medicine / Trauma / Critical Care / General physician who can stabilize the patient right now.
+   - You may list an occupied specialist as `backup_doctor` if clinically relevant, with an explicit note in `assignment_reason` that they should be paged as soon as they exit surgery.
+   - Copy the doctor's exact `doctor_id`, `name`, `specialty`, `status`, `current_location`, and `extension` as given in the live roster.
 4. Provide actionable, safe bedside stabilization first steps for hospital staff and explicit "Do Not Do" contraindications.
 5. Generate a crisp SBAR clinical handoff note.
+6. Multilingual & Multimodal Comprehension:
+   - The input narrative or prescription scan may be in Hindi, Marathi, Hinglish, or English. Accurately translate and extract all clinical nuances, but ALWAYS generate all structured output fields (red flags, stabilization steps, contraindications, and SBAR handoff) in professional clinical English.
 """
 
 
@@ -81,8 +92,12 @@ def run_triage_agent(
 
     contents = [prompt]
     if image_b64 and image_mime:
-        img_bytes = base64.b64decode(image_b64)
-        contents.append(types.Part.from_bytes(data=img_bytes, mime_type=image_mime))
+        clean_b64 = image_b64.split(",")[-1].strip()
+        img_bytes = base64.b64decode(clean_b64)
+        mime = image_mime.lower().strip()
+        if mime in ("image/jpg", "image/pjpeg"):
+            mime = "image/jpeg"
+        contents.append(types.Part.from_bytes(data=img_bytes, mime_type=mime))
 
     response = None
     last_err = None

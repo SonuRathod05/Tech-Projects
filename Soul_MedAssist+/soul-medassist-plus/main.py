@@ -18,9 +18,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-ROSTER_PATH = Path("roster.json")
-LOGS_PATH = Path("triage_logs.json")
-STATIC_DIR = Path("static")
+BASE_DIR = Path(__file__).resolve().parent
+ROSTER_PATH = BASE_DIR / "roster.json"
+LOGS_PATH = BASE_DIR / "triage_logs.json"
+STATIC_DIR = BASE_DIR / "static"
 STATIC_DIR.mkdir(exist_ok=True)
 
 
@@ -183,28 +184,39 @@ def create_log(payload: LogCreateRequest):
 
 @app.post("/api/triage")
 def triage_patient(payload: TriageRequest):
-    if not payload.narrative.strip() and not payload.image_b64:
+    narrative_clean = payload.narrative.strip()
+    if not narrative_clean and not payload.image_b64:
         raise HTTPException(status_code=400, detail="Patient description or image is required")
     try:
-        # Passes language context inside the prompt so existing agent.py works immediately
         lang_label = {"en-IN": "English", "hi-IN": "Hindi", "mr-IN": "Marathi"}.get(payload.language, "English")
+        if not narrative_clean and payload.image_b64:
+            narrative_clean = (
+                "[Medical Image Scan uploaded (prescription, laboratory report, vital monitor, or physical injury). "
+                "Carefully inspect the image, perform OCR on any handwritten or printed text/prescriptions, "
+                "detect abnormal vitals/medications or clinical trauma signs, and generate a complete emergency triage and doctor assignment.]"
+            )
+
         enriched = (
             f"[Input Language: {lang_label}. Translate/understand if non-English, "
             f"and always output the clinical red flags, first steps, and SBAR handoff in English.]\n"
-            f"{payload.narrative.strip()}"
+            f"{narrative_clean}"
         )
-        try:
-            decision = run_triage_agent(
-                enriched,
-                image_b64=payload.image_b64,
-                image_mime=payload.image_mime,
-            )
-        except TypeError:
-            # Fallback if agent.py doesn't accept image kwargs yet
-            decision = run_triage_agent(enriched)
+        decision = run_triage_agent(
+            enriched,
+            image_b64=payload.image_b64,
+            image_mime=payload.image_mime,
+        )
         return decision.model_dump()
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
+
+
+if __name__ == "__main__":
+    import os
+    import uvicorn
+
+    port = int(os.environ.get("PORT", 8080))
+    uvicorn.run("main:app", host="0.0.0.0", port=port)
