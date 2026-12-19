@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soul MedAssist+ | Autonomous Hospital Triage & Routing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f7f6;
+      --surface: #ffffff;
+      --ink: #0b2a2e;
+      --muted: #5b7377;
+      --line: #dbe6e4;
+      --teal: #0f766e;
+      --teal-dark: #0a5a54;
+      --teal-soft: #e3f4f1;
+      --critical: #d92d3f;
+      --critical-soft: #fdecee;
+      --urgent: #d97706;
+      --urgent-soft: #fef3e2;
+      --stable: #15803d;
+      --stable-soft: #e6f5ec;
+      --info: #0369a1;
+      --info-soft: #e5f2fa;
+    }
+    * { -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      background-image:
+        radial-gradient(900px 400px at 85% -10%, rgba(15,118,110,.10), transparent 60%),
+        radial-gradient(700px 300px at -5% 0%, rgba(3,105,161,.07), transparent 60%);
+      background-attachment: fixed;
+    }
+    h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', sans-serif; letter-spacing: -0.02em; }
+    .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 1px 2px rgba(11,42,46,.04), 0 8px 24px -12px rgba(11,42,46,.10); }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .step-no { width: 26px; height: 26px; border-radius: 8px; background: var(--teal); color: #fff; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+    .chip { font-size: 12px; font-weight: 500; padding: 6px 11px; border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark); border: 1px solid transparent; transition: all .15s; }
+    .chip:hover { border-color: var(--teal); background: #fff; }
+    .field { background: #f8fbfa; border: 1.5px solid var(--line); border-radius: 14px; transition: all .15s; }
+    .field:focus { outline: none; border-color: var(--teal); background: #fff; box-shadow: 0 0 0 4px rgba(15,118,110,.12); }
+    .btn-primary { background: var(--teal); color: #fff; font-weight: 600; border-radius: 14px; transition: all .15s; box-shadow: 0 6px 16px -6px rgba(15,118,110,.55); }
+    .btn-primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: .6; cursor: wait; transform: none; }
+    .btn-ghost { background: #fff; border: 1px solid var(--line); color: var(--ink); border-radius: 10px; font-weight: 500; transition: all .15s; }
+    .btn-ghost:hover { border-color: var(--teal); color: var(--teal-dark); }
+    .doc-row { border: 1px solid var(--line); border-radius: 14px; background: #fff; transition: border-color .15s; }
+    .doc-row:hover { border-color: #b9d3cf; }
+    .avatar { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; background: var(--teal-soft); color: var(--teal-dark); flex-shrink: 0; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+    .status-select { font-size: 12px; font-weight: 600; border-radius: 10px; padding: 6px 8px; border: 1px solid; cursor: pointer; background: #fff; }
+    .st-available { color: var(--stable); border-color: #b7e0c4; background: var(--stable-soft); }
+    .st-surgery { color: var(--critical); border-color: #f5c0c6; background: var(--critical-soft); }
+    .st-ward { color: var(--urgent); border-color: #f4d9a8; background: var(--urgent-soft); }
+    .tone-critical { --tone: var(--critical); --tone-soft: var(--critical-soft); }
+    .tone-urgent { --tone: var(--urgent); --tone-soft: var(--urgent-soft); }
+    .tone-stable { --tone: var(--stable); --tone-soft: var(--stable-soft); }
+    .urgency-card { border-left: 6px solid var(--tone, var(--critical)); }
+    .urgency-badge { background: var(--tone-soft); color: var(--tone); border: 1px solid var(--tone); }
+    .list-clean li { position: relative; padding-left: 28px; }
+    .steps li { counter-increment: s; }
+    .steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 7px; background: var(--info-soft); color: var(--info); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .flags li::before { content: '!'; position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 7px; background: var(--critical-soft); color: var(--critical); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .donot li::before { content: '✕'; position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 7px; background: var(--critical-soft); color: var(--critical); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .primary-card { background: linear-gradient(145deg, #0f766e 0%, #0a4f4a 100%); color: #fff; border-radius: 20px; box-shadow: 0 16px 32px -14px rgba(10,79,74,.7); position: relative; overflow: hidden; }
+    .primary-card::after { content: '+'; position: absolute; right: -10px; top: -40px; font-size: 180px; font-weight: 800; color: rgba(255,255,255,.07); line-height: 1; }
+    .fade-up { animation: fadeUp .35s ease both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .pulse-ring { animation: ring 1.6s ease-out infinite; }
+    @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(15,118,110,.5); } 100% { box-shadow: 0 0 0 12px rgba(15,118,110,0); } }
+    .ecg path { stroke-dasharray: 260; stroke-dashoffset: 260; animation: ecg 1.8s linear infinite; }
+    @keyframes ecg { to { stroke-dashoffset: 0; } }
+    .recording { background: var(--critical) !important; color: #fff !important; border-color: var(--critical) !important; }
+    ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: #cfdedb; border-radius: 8px; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 border-b backdrop-blur bg-white/85" style="border-color: var(--line)">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white text-2xl font-extrabold" style="background: var(--teal)">+</div>
+        <div>
+          <h1 class="text-xl font-bold leading-tight">Soul MedAssist<span style="color: var(--teal)">+</span></h1>
+          <p class="text-xs" style="color: var(--muted)">24/7 Autonomous Clinical Triage &amp; Specialist Assignment Copilot</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <span class="flex items-center gap-2 px-3 py-1.5 rounded-full font-semibold" style="background: var(--teal-soft); color: var(--teal-dark)">
+          <span class="dot pulse-ring" style="background: var(--teal)"></span> Gemini Function Calling Active
+        </span>
+        <span id="clock" class="mono font-medium px-2.5 py-1.5 rounded-lg bg-white border" style="border-color: var(--line); color: var(--muted)"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- LEFT -->
+    <div class="lg:col-span-5 space-y-6">
+
+      <section class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-lg font-semibold flex items-center gap-2.5"><span class="step-no">1</span> Staff Patient Intake</h2>
+          <div class="flex items-center gap-1.5">
+            <select id="voiceLang" class="field text-xs px-2 py-1.5" aria-label="Voice language">
+              <option value="en-IN">EN</option>
+              <option value="hi-IN">HI (हिंदी)</option>
+              <option value="mr-IN">MR (मराठी)</option>
+            </select>
+            <label class="btn-ghost text-xs px-2.5 py-1.5 cursor-pointer" title="Upload BP monitor, prescription, or injury photo">
+              📷 Scan
+              <input id="imageInput" type="file" accept="image/*" class="hidden" onchange="handleImageSelect(event)" />
+            </label>
+            <button id="micBtn" onclick="toggleVoice()" class="btn-ghost text-xs px-2.5 py-1.5">🎙️ Voice</button>
+          </div>
+        </div>
+
+        <!-- Image Preview Pill (shows only when a photo is selected) -->
+        <div id="imagePreviewWrap" class="hidden mb-3 flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs" style="background: var(--teal-soft); border-color: var(--teal)">
+          <div class="flex items-center gap-2 min-w-0">
+            <img id="imagePreview" class="w-9 h-9 object-cover rounded-lg border border-white" alt="Selected scan" />
+            <span id="imageName" class="font-medium truncate" style="color: var(--teal-dark)"></span>
+          </div>
+          <button type="button" onclick="clearImage()" class="font-bold px-2 py-0.5 rounded hover:bg-white/70" style="color: var(--critical)">✕</button>
+        </div>
+
+        <p class="text-sm mb-3" style="color: var(--muted)">
+          Describe everything happening with the patient in plain language. Gemini inspects all hospital doctors and assigns the best available specialist.
+        </p>
+
+        <textarea id="narrativeInput" rows="4" class="field w-full p-3.5 text-sm placeholder-slate-400"
+          placeholder="e.g., Patient fell from a bike 20 mins ago, scratch on shoulder, puked once, feeling dizzy, shocked and scared, legs shaking..."></textarea>
+
+        <div class="mt-4">
+          <span class="eyebrow">Quick test scenarios</span>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button onclick="setPreset('bike')" class="chip">🏍️ Bike crash + vomiting</button>
+            <button onclick="setPreset('chest')" class="chip">❤️ Sweating + left arm pain</button>
+            <button onclick="setPreset('snake')" class="chip">🐍 Snakebite on ankle</button>
+            <button onclick="setPreset('preg')" class="chip">🤰 8-mo pregnant + severe headache</button>
+          </div>
+        </div>
+
+        <button id="analyzeBtn" onclick="runTriage()" class="btn-primary mt-5 w-full py-3.5 px-4 text-sm flex items-center justify-center gap-2">
+          <span>Assign Doctor &amp; Get Immediate First Steps</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </section>
+
+      <section class="card p-5">
+        <div class="flex items-center justify-between mb-2 gap-2">
+          <h2 class="text-lg font-semibold flex items-center gap-2.5"><span class="step-no">2</span> Live Hospital Roster</h2>
+          <div class="flex items-center gap-2">
+            <input id="rosterSearch" oninput="filterRoster()" type="text" placeholder="Filter…" class="field text-xs px-3 py-2 w-24" />
+            <button onclick="openAddStaffModal()" class="btn-primary text-xs px-3 py-2 whitespace-nowrap">+ Add Staff</button>
+          </div>
+        </div>
+        <p class="text-sm mb-3" style="color: var(--muted)">
+          Toggle a doctor's status and re-run intake to watch Gemini adapt its assignment in real time.
+        </p>
+        <div id="rosterList" class="space-y-2.5 max-h-[430px] overflow-y-auto pr-1"></div>
+      </section>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="lg:col-span-7">
+
+      <div id="emptyState" class="card border-dashed p-12 text-center min-h-[420px] flex flex-col items-center justify-center" style="background: rgba(255,255,255,.6)">
+        <svg class="ecg mb-5" width="140" height="48" viewBox="0 0 140 48" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 26 H34 L42 10 L54 42 L64 18 L70 26 H138"/>
+        </svg>
+        <h3 class="text-xl font-semibold">Ready for triage intake</h3>
+        <p class="text-sm max-w-md mt-2" style="color: var(--muted)">
+          Enter a patient scenario on the left. Soul MedAssist+ will detect red flags, guide bedside stabilization, and assign the best available specialist.
+        </p>
+      </div>
+
+      <div id="loadingState" class="hidden card p-12 text-center min-h-[420px] flex flex-col items-center justify-center">
+        <div class="animate-spin w-11 h-11 border-4 rounded-full mx-auto mb-5" style="border-color: var(--teal); border-top-color: transparent"></div>
+        <p class="text-base font-semibold" style="color: var(--teal-dark)">Analyzing red flags &amp; querying live doctor availability…</p>
+        <p class="text-xs mt-1" style="color: var(--muted)">This usually takes a few seconds</p>
+      </div>
+
+      <div id="resultPanel" class="hidden space-y-5">
+
+        <!-- Urgency + Red Flags -->
+        <div id="urgencyCard" class="card urgency-card tone-critical p-5 fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="eyebrow">Clinical Triage Assessment</span>
+            <span id="urgencyBadge" class="urgency-badge px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wide"></span>
+          </div>
+          <h3 class="text-sm font-bold mb-3" style="color: var(--critical)">Detected clinical red flags</h3>
+          <ul id="redFlagsList" class="list-clean flags text-sm space-y-2"></ul>
+        </div>
+
+        <!-- Doctors -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 fade-up">
+          <div class="md:col-span-7 primary-card p-5">
+            <div class="flex items-center justify-between mb-1 relative z-10">
+              <span class="text-[11px] uppercase tracking-widest font-bold text-emerald-200">✓ Primary assigned doctor</span>
+              <span id="primaryStatus" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15"></span>
+            </div>
+            <h3 id="primaryName" class="text-2xl font-bold mt-2 relative z-10"></h3>
+            <p id="primarySpec" class="text-sm font-medium text-emerald-100 relative z-10"></p>
+            <p id="primaryLoc" class="text-xs text-emerald-100/80 mt-1 relative z-10"></p>
+            <p id="primaryReason" class="text-xs leading-relaxed rounded-xl p-3 mt-3 bg-black/20 relative z-10"></p>
+            <button onclick="openCallModal()" class="mt-4 w-full py-3 px-4 rounded-xl bg-white font-bold text-sm transition hover:bg-emerald-50 relative z-10" style="color: var(--teal-dark)">
+              📞 Confirm &amp; Call Assigned Doctor (Ext. <span id="primaryExt"></span>)
+            </button>
+          </div>
+
+          <div class="md:col-span-5 card p-5 flex flex-col justify-between">
+            <div>
+              <span class="eyebrow" style="color: var(--urgent)">Secondary / backup specialist</span>
+              <h4 id="backupName" class="text-lg font-bold mt-2"></h4>
+              <p id="backupSpec" class="text-xs font-medium" style="color: var(--teal-dark)"></p>
+              <p id="backupLoc" class="text-xs mt-1" style="color: var(--muted)"></p>
+              <p id="backupReason" class="text-xs mt-2 italic" style="color: var(--muted)"></p>
+            </div>
+            <div class="mt-3 pt-3 border-t text-xs" style="border-color: var(--line); color: var(--muted)">
+              Extension: <span id="backupExt" class="mono font-semibold" style="color: var(--ink)"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- First steps + Do not do -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 fade-up">
+          <div class="card p-5">
+            <h3 class="text-sm font-bold mb-3" style="color: var(--info)">🩹 Immediate first steps <span class="font-medium" style="color: var(--muted)">(before doctor arrives)</span></h3>
+            <ol id="firstStepsList" class="list-clean steps text-sm space-y-2.5" style="counter-reset: s"></ol>
+          </div>
+          <div class="card p-5" style="border-color: #f5c0c6">
+            <h3 class="text-sm font-bold mb-3" style="color: var(--critical)">🚫 Do not do <span class="font-medium" style="color: var(--muted)">(contraindications)</span></h3>
+            <ul id="doNotDoList" class="list-clean donot text-sm space-y-2.5"></ul>
+          </div>
+        </div>
+
+        <!-- SBAR -->
+        <div class="card p-5 fade-up">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold">📋 Auto-generated SBAR handoff brief</h3>
+            <button onclick="copySbar()" class="btn-ghost text-xs px-3 py-1.5">Copy SBAR</button>
+          </div>
+          <p id="sbarText" class="mono text-xs leading-relaxed p-4 rounded-xl border" style="background: #f8fbfa; border-color: var(--line); color: #29484c; white-space: pre-wrap"></p>
+        </div>
+
+        <p class="text-[11px] text-center" style="color: var(--muted)">
+          Clinical decision-support tool for trained hospital staff · Always follow institutional emergency protocols &amp; verify vitals.
+        </p>
+      </div>
+
+      <section class="card p-5 mt-6">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold flex items-center gap-2">🕒 Recent Triage &amp; Handoff Log</h3>
+          <span id="logCount" class="text-xs font-semibold px-2.5 py-0.5 rounded-full" style="background: var(--teal-soft); color: var(--teal-dark)">0 logged</span>
+        </div>
+        <div id="triageLogList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+          <p class="text-xs text-center py-4" style="color: var(--muted)">No handoffs logged yet. Confirm &amp; Call a doctor to record a case here.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Call Modal -->
+  <div id="callModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(11,42,46,.55); backdrop-filter: blur(4px)">
+    <div class="card max-w-md w-full p-6 fade-up" style="border-color: var(--teal)">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="dot pulse-ring" style="background: var(--teal); width: 12px; height: 12px"></span>
+        <h3 class="text-lg font-bold">Paging &amp; transmitting SBAR brief</h3>
+      </div>
+      <p id="modalDoctorInfo" class="text-sm font-semibold mb-3" style="color: var(--teal-dark)"></p>
+      <div id="modalSbar" class="mono text-xs p-3 rounded-xl border mb-4 max-h-60 overflow-y-auto" style="background: #f8fbfa; border-color: var(--line); white-space: pre-wrap"></div>
+      <button onclick="closeCallModal()" class="btn-primary w-full py-3 text-sm">Close &amp; Log Handoff</button>
+    </div>
+  </div>
+
+  <!-- Add Staff Modal -->
+  <div id="addStaffModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(11,42,46,.55); backdrop-filter: blur(4px)">
+    <div class="card max-w-lg w-full p-6 fade-up max-h-[90vh] overflow-y-auto" style="border-color: var(--teal)">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">Add Doctor / Specialist / Worker</h3>
+        <button onclick="closeAddStaffModal()" class="btn-ghost text-xs px-2.5 py-1">✕</button>
+      </div>
+      <form id="addStaffForm" onsubmit="submitNewStaff(event)" class="space-y-3 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="eyebrow block mb-1">Full Name *</label>
+            <input id="sfName" required placeholder="e.g., Dr. Aarav Mehta" class="field w-full px-3 py-2" />
+          </div>
+          <div>
+            <label class="eyebrow block mb-1">Role *</label>
+            <select id="sfRole" class="field w-full px-3 py-2">
+              <option value="Doctor">Doctor</option>
+              <option value="Specialist">Specialist</option>
+              <option value="Hospital Worker">Hospital Worker</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="eyebrow block mb-1">Specialty / Department *</label>
+            <input id="sfSpec" required placeholder="e.g., Cardiology / ER Nursing" class="field w-full px-3 py-2" />
+          </div>
+          <div>
+            <label class="eyebrow block mb-1">Extension *</label>
+            <input id="sfExt" required placeholder="e.g., 2499" class="field w-full px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="eyebrow block mb-1">Sub-specialty / Focus</label>
+          <input id="sfSubSpec" placeholder="e.g., Trauma stabilization, ECG setup" class="field w-full px-3 py-2" />
+        </div>
+        <div>
+          <label class="eyebrow block mb-1">Conditions Handled (comma-separated)</label>
+          <input id="sfCond" placeholder="e.g., chest pain, arrhythmia, IV cannulation" class="field w-full px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="eyebrow block mb-1">Location *</label>
+            <input id="sfLoc" required placeholder="e.g., ER Bay 2" class="field w-full px-3 py-2" />
+          </div>
+          <div>
+            <label class="eyebrow block mb-1">Experience (yrs)</label>
+            <input id="sfExp" type="number" min="0" value="5" class="field w-full px-3 py-2" />
+          </div>
+          <div>
+            <label class="eyebrow block mb-1">Shift</label>
+            <input id="sfShift" value="Day Rotation" class="field w-full px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="eyebrow block mb-1">Initial Status</label>
+          <select id="sfStatus" class="field w-full px-3 py-2">
+            <option value="Available">Available</option>
+            <option value="In Another Ward">In Another Ward</option>
+            <option value="In Surgery">In Surgery</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeAddStaffModal()" class="btn-ghost flex-1 py-2.5">Cancel</button>
+          <button type="submit" id="sfSubmitBtn" class="btn-primary flex-1 py-2.5">Save to Live Roster</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl text-sm font-medium text-white shadow-xl" style="background: var(--ink)"></div>
+
+  <script>
+    let fullRoster = [];
+    let latestDecision = null;
+    let recognition = null;
+    let selectedImageB64 = null;
+    let selectedImageMime = null;
+    let lastNarrative = "";
+
+    const PRESETS = {
+      bike: "Patient fell from a bike 20 minutes ago. Has a scratch on his right shoulder, puked once at intake, feeling very dizzy, looks shocked and scared, and his legs are shaking.",
+      chest: "54-year-old male walked into reception sweating heavily, clutching his chest with pain radiating to his left arm and jaw, feeling nauseous and short of breath.",
+      snake: "Farmer brought in after a snakebite on his right ankle 30 minutes ago. Mild swelling at bite site, patient is anxious, reporting blurred vision and heavy eyelids.",
+      preg: "32-year-old woman, 8 months pregnant, brought by family with severe throbbing headache, blurred vision, swelling in feet, and blood pressure reading 168/110."
+    };
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.add("hidden"), 2600);
+    }
+
+    function updateClock() {
+      document.getElementById("clock").textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function setPreset(key) {
+      document.getElementById("narrativeInput").value = PRESETS[key];
+    }
+
+    function handleImageSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        selectedImageMime = file.type || "image/jpeg";
+        selectedImageB64 = dataUrl.split(",")[1];
+        document.getElementById("imagePreview").src = dataUrl;
+        document.getElementById("imageName").textContent = file.name;
+        document.getElementById("imagePreviewWrap").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      selectedImageB64 = null;
+      selectedImageMime = null;
+      document.getElementById("imageInput").value = "";
+      document.getElementById("imagePreviewWrap").classList.add("hidden");
+    }
+
+    async function loadRoster() {
+      const res = await fetch("/api/roster");
+      fullRoster = await res.json();
+      filterRoster();
+    }
+
+    function filterRoster() {
+      const q = document.getElementById("rosterSearch").value.toLowerCase();
+      renderRoster(fullRoster.filter(d =>
+        d.name.toLowerCase().includes(q) ||
+        d.specialty.toLowerCase().includes(q) ||
+        (d.sub_specialty || "").toLowerCase().includes(q)
+      ));
+    }
+
+    function initials(name) {
+      return name.replace(/^dr\.?\s*/i, "").split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    }
+
+    function renderRoster(list) {
+      const container = document.getElementById("rosterList");
+      if (!list.length) {
+        container.innerHTML = `<p class="text-sm text-center py-6" style="color: var(--muted)">No doctors match this filter.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(doc => {
+        const cls = doc.status === "Available" ? "st-available" : doc.status === "In Surgery" ? "st-surgery" : "st-ward";
+        const dot = doc.status === "Available" ? "var(--stable)" : doc.status === "In Surgery" ? "var(--critical)" : "var(--urgent)";
+        return `
+          <div class="doc-row p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="avatar">${esc(initials(doc.name))}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold truncate flex items-center gap-1.5"><span class="dot" style="background:${dot}"></span>${esc(doc.name)}</div>
+                <div class="text-xs font-medium truncate" style="color: var(--teal-dark)">${esc(doc.specialty)}</div>
+                <div class="text-[11px] truncate" style="color: var(--muted)">${esc(doc.current_location)} · Ext <span class="mono">${esc(doc.extension)}</span></div>
+              </div>
+            </div>
+            <select onchange="changeStatus('${esc(doc.doctor_id)}', this.value)" class="status-select ${cls}" aria-label="Status for ${esc(doc.name)}">
+              <option value="Available" ${doc.status === "Available" ? "selected" : ""}>Available</option>
+              <option value="In Surgery" ${doc.status === "In Surgery" ? "selected" : ""}>In Surgery</option>
+              <option value="In Another Ward" ${doc.status === "In Another Ward" ? "selected" : ""}>In Another Ward</option>
+            </select>
+          </div>`;
+      }).join("");
+    }
+
+    async function changeStatus(doctorId, newStatus) {
+      await fetch(`/api/roster/${doctorId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus })
+      });
+      await loadRoster();
+      toast("Roster updated. Re-run intake to see the new assignment.");
+    }
+
+    async function runTriage() {
+      const narrative = document.getElementById("narrativeInput").value.trim();
+      if (!narrative && !selectedImageB64) return toast("Enter patient details or upload a photo first.");
+      lastNarrative = narrative || "[Image scan submitted]";
+
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      document.getElementById("emptyState").classList.add("hidden");
+      document.getElementById("resultPanel").classList.add("hidden");
+      document.getElementById("loadingState").classList.remove("hidden");
+
+      try {
+        const res = await fetch("/api/triage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            narrative,
+            language: document.getElementById("voiceLang").value,
+            image_b64: selectedImageB64,
+            image_mime: selectedImageMime
+          })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Triage request failed");
+        }
+        const data = await res.json();
+        latestDecision = data;
+        renderDecision(data);
+      } catch (e) {
+        toast("Error: " + e.message);
+        document.getElementById("emptyState").classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        document.getElementById("loadingState").classList.add("hidden");
+      }
+    }
+
+    function urgencyTone(tier) {
+      const t = (tier || "").toLowerCase();
+      if (/critical|resus|immediate|emergen|red|level 1|\b1\b/.test(t)) return "tone-critical";
+      if (/urgent|high|orange|yellow|level 2|\b2\b|\b3\b/.test(t)) return "tone-urgent";
+      return "tone-stable";
+    }
+
+    function renderDecision(d) {
+      const card = document.getElementById("urgencyCard");
+      card.classList.remove("tone-critical", "tone-urgent", "tone-stable");
+      card.classList.add(urgencyTone(d.urgency_tier));
+      document.getElementById("urgencyBadge").textContent = d.urgency_tier;
+      document.getElementById("redFlagsList").innerHTML = (d.clinical_red_flags || []).map(x => `<li>${esc(x)}</li>`).join("");
+
+      const p = d.primary_assigned_doctor;
+      document.getElementById("primaryName").textContent = p.name;
+      document.getElementById("primarySpec").textContent = p.specialty;
+      document.getElementById("primaryStatus").textContent = p.status;
+      document.getElementById("primaryLoc").textContent = `📍 ${p.current_location}`;
+      document.getElementById("primaryReason").textContent = p.assignment_reason;
+      document.getElementById("primaryExt").textContent = p.extension;
+
+      if (d.backup_doctor) {
+        document.getElementById("backupName").textContent = d.backup_doctor.name;
+        document.getElementById("backupSpec").textContent = `${d.backup_doctor.specialty} (${d.backup_doctor.status})`;
+        document.getElementById("backupLoc").textContent = d.backup_doctor.current_location;
+        document.getElementById("backupReason").textContent = d.backup_doctor.assignment_reason;
+        document.getElementById("backupExt").textContent = d.backup_doctor.extension;
+      } else {
+        document.getElementById("backupName").textContent = "None required";
+        document.getElementById("backupSpec").textContent = "";
+        document.getElementById("backupLoc").textContent = "";
+        document.getElementById("backupReason").textContent = "";
+        document.getElementById("backupExt").textContent = "-";
+      }
+
+      document.getElementById("firstStepsList").innerHTML = (d.immediate_first_steps || []).map(x => `<li>${esc(x)}</li>`).join("");
+      document.getElementById("doNotDoList").innerHTML = (d.do_not_do || []).map(x => `<li>${esc(x)}</li>`).join("");
+      document.getElementById("sbarText").textContent = d.sbar_handoff;
+
+      document.getElementById("resultPanel").classList.remove("hidden");
+    }
+
+    function openCallModal() {
+      if (!latestDecision) return;
+      const p = latestDecision.primary_assigned_doctor;
+      document.getElementById("modalDoctorInfo").textContent = `Dialing ${p.name} (${p.specialty}) at Ext. ${p.extension} · ${p.current_location}`;
+      document.getElementById("modalSbar").textContent = latestDecision.sbar_handoff;
+      document.getElementById("callModal").classList.remove("hidden");
+    }
+
+    async function closeCallModal() {
+      if (latestDecision) {
+        const p = latestDecision.primary_assigned_doctor;
+        const res = await fetch("/api/logs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            urgency_tier: latestDecision.urgency_tier,
+            doctor_name: p.name,
+            doctor_specialty: p.specialty,
+            extension: p.extension,
+            location: p.current_location,
+            sbar_handoff: latestDecision.sbar_handoff,
+            narrative: lastNarrative
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          renderLogs(data.logs);
+          toast(`Handoff logged as ${data.log.id}`);
+        }
+      }
+      document.getElementById("callModal").classList.add("hidden");
+    }
+
+    async function loadLogs() {
+      const res = await fetch("/api/logs");
+      if (!res.ok) return;
+      renderLogs(await res.json());
+    }
+
+    function renderLogs(logs) {
+      document.getElementById("logCount").textContent = `${logs.length} logged`;
+      const container = document.getElementById("triageLogList");
+      if (!logs.length) {
+        container.innerHTML = `<p class="text-xs text-center py-4" style="color: var(--muted)">No handoffs logged yet. Confirm &amp; Call a doctor to record a case here.</p>`;
+        return;
+      }
+      container.innerHTML = logs.map(l => `
+        <div class="doc-row p-3 text-xs space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold" style="color: var(--teal-dark)">${esc(l.id)} · ${esc(l.doctor_name)} (${esc(l.doctor_specialty)})</span>
+            <span class="mono px-2 py-0.5 rounded-full text-[10px] font-bold" style="background: var(--critical-soft); color: var(--critical)">${esc(l.urgency_tier)}</span>
+          </div>
+          <div style="color: var(--muted)">${esc(l.timestamp)} · ${esc(l.location)} · Ext ${esc(l.extension)}</div>
+          <div class="truncate" style="color: var(--ink)">${esc(l.narrative)}</div>
+        </div>`).join("");
+    }
+
+    function openAddStaffModal() {
+      document.getElementById("addStaffModal").classList.remove("hidden");
+    }
+
+    function closeAddStaffModal() {
+      document.getElementById("addStaffModal").classList.add("hidden");
+    }
+
+    async function submitNewStaff(event) {
+      event.preventDefault();
+      const btn = document.getElementById("sfSubmitBtn");
+      btn.disabled = true;
+
+      const payload = {
+        name: document.getElementById("sfName").value.trim(),
+        role: document.getElementById("sfRole").value,
+        specialty: document.getElementById("sfSpec").value.trim(),
+        sub_specialty: document.getElementById("sfSubSpec").value.trim(),
+        conditions_handled: document.getElementById("sfCond").value.split(",").map(c => c.trim()).filter(Boolean),
+        experience_years: parseInt(document.getElementById("sfExp").value || "0", 10),
+        shift: document.getElementById("sfShift").value.trim(),
+        status: document.getElementById("sfStatus").value,
+        current_location: document.getElementById("sfLoc").value.trim(),
+        extension: document.getElementById("sfExt").value.trim()
+      };
+
+      try {
+        const res = await fetch("/api/roster", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Failed to add staff member");
+        }
+        const data = await res.json();
+        fullRoster = data.doctors;
+        filterRoster();
+        document.getElementById("addStaffForm").reset();
+        closeAddStaffModal();
+        toast(`${data.member.name} added (${data.member.doctor_id})`);
+      } catch (e) {
+        toast("Error: " + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function copySbar() {
+      if (!latestDecision) return;
+      navigator.clipboard.writeText(latestDecision.sbar_handoff);
+      toast("SBAR summary copied to clipboard");
+    }
+
+    function toggleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast("Voice dictation is supported in Chrome/Edge.");
+      const btn = document.getElementById("micBtn");
+      if (recognition) { recognition.stop(); return; }
+      recognition = new SR();
+      recognition.lang = document.getElementById("voiceLang").value;
+      recognition.onstart = () => { btn.classList.add("recording"); btn.textContent = "● Listening…"; };
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const box = document.getElementById("narrativeInput");
+        box.value = box.value ? box.value + " " + transcript : transcript;
+      };
+      recognition.onend = () => { recognition = null; btn.classList.remove("recording"); btn.textContent = "🎙️ Voice"; };
+      recognition.start();
+    }
+
+    loadRoster();
+    loadLogs();
+  </script>
+</body>
+</html>

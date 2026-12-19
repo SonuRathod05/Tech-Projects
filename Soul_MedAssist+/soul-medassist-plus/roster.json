@@ -1,0 +1,439 @@
+[
+  {
+    "doctor_id": "DOC-101",
+    "name": "Dr. Arvind Kulkarni",
+    "specialty": "Neurosurgery",
+    "sub_specialty": "Traumatic Brain Injury, Intracranial Bleed & Spine Trauma",
+    "conditions_handled": [
+      "severe head trauma",
+      "epidural/subdural hematoma",
+      "spinal cord compression",
+      "skull fracture"
+    ],
+    "experience_years": 16,
+    "shift": "24x7 On-Call",
+    "status": "Available",
+    "current_location": "OT-2 (2nd Floor)",
+    "extension": "2401"
+  },
+  {
+    "doctor_id": "DOC-102",
+    "name": "Dr. Meera Deshmukh",
+    "specialty": "Emergency Medicine",
+    "sub_specialty": "Acute Trauma, Polytrauma & Resuscitation (ATLS/ACLS)",
+    "conditions_handled": [
+      "road traffic accidents",
+      "shock",
+      "unconsciousness",
+      "polytrauma",
+      "acute undifferentiated distress"
+    ],
+    "experience_years": 11,
+    "shift": "Day & Night Rotation",
+    "status": "Available",
+    "current_location": "ER Resus Bay 1 (Ground Floor)",
+    "extension": "2101"
+  },
+  {
+    "doctor_id": "DOC-103",
+    "name": "Dr. Siddharth Rao",
+    "specialty": "Emergency Medicine",
+    "sub_specialty": "Acute Medical Emergencies & Triage Stabilization",
+    "conditions_handled": [
+      "acute fever with hypotension",
+      "sepsis",
+      "severe dehydration",
+      "allergic reactions",
+      "minor trauma"
+    ],
+    "experience_years": 7,
+    "shift": "Night & Swing Shift",
+    "status": "Available",
+    "current_location": "ER Triage Desk (Ground Floor)",
+    "extension": "2102"
+  },
+  {
+    "doctor_id": "DOC-104",
+    "name": "Dr. Ananya Nair",
+    "specialty": "Neurology",
+    "sub_specialty": "Acute Stroke, Status Epilepticus & Post-Trauma Concussion",
+    "conditions_handled": [
+      "ischemic stroke",
+      "seizures",
+      "concussion",
+      "post-fall vomiting and dizziness",
+      "sudden paralysis",
+      "slurred speech"
+    ],
+    "experience_years": 12,
+    "shift": "Day & On-Call",
+    "status": "Available",
+    "current_location": "Neuro ICU (4th Floor)",
+    "extension": "2502"
+  },
+  {
+    "doctor_id": "DOC-105",
+    "name": "Dr. Devendra Sawant",
+    "specialty": "Neurology",
+    "sub_specialty": "Neuro-Emergency & Acute Headache/Vertigo",
+    "conditions_handled": [
+      "migraine status",
+      "acute vertigo",
+      "TIA",
+      "concussion evaluation",
+      "syncope"
+    ],
+    "experience_years": 8,
+    "shift": "OPD & Ward Duty",
+    "status": "Available",
+    "current_location": "Neuro OPD 2 (1st Floor)",
+    "extension": "2505"
+  },
+  {
+    "doctor_id": "DOC-106",
+    "name": "Dr. Vikram Gokhale",
+    "specialty": "Cardiology",
+    "sub_specialty": "Interventional Cardiology, STEMI & Acute Chest Pain",
+    "conditions_handled": [
+      "heart attack",
+      "radiating chest pain",
+      "arrhythmia",
+      "cardiogenic shock",
+      "hypertensive crisis"
+    ],
+    "experience_years": 18,
+    "shift": "24x7 Cath Lab On-Call",
+    "status": "Available",
+    "current_location": "CCU (2nd Floor)",
+    "extension": "2412"
+  },
+  {
+    "doctor_id": "DOC-107",
+    "name": "Dr. Nandini Phadke",
+    "specialty": "Cardiology",
+    "sub_specialty": "Heart Failure & Electrophysiology",
+    "conditions_handled": [
+      "palpitations",
+      "bradycardia",
+      "acute pulmonary edema",
+      "shortness of breath with chest tightness"
+    ],
+    "experience_years": 10,
+    "shift": "Day OPD",
+    "status": "Available",
+    "current_location": "Cardiac Step-Down Ward (2nd Floor)",
+    "extension": "2415"
+  },
+  {
+    "doctor_id": "DOC-108",
+    "name": "Dr. Rohan Joshi",
+    "specialty": "Orthopedics",
+    "sub_specialty": "Complex Fractures, Pelvic Trauma & Joint Dislocation",
+    "conditions_handled": [
+      "bone fractures",
+      "shoulder/hip dislocation",
+      "crush injuries",
+      "ligament tear",
+      "immobile limb after fall"
+    ],
+    "experience_years": 13,
+    "shift": "Day & Trauma On-Call",
+    "status": "Available",
+    "current_location": "Ortho Ward B (3rd Floor)",
+    "extension": "2310"
+  },
+  {
+    "doctor_id": "DOC-109",
+    "name": "Dr. Kunal Chavan",
+    "specialty": "Orthopedics",
+    "sub_specialty": "Sports Medicine & Upper/Lower Limb Trauma",
+    "conditions_handled": [
+      "wrist/ankle fracture",
+      "clavicle injury",
+      "soft tissue musculoskeletal strain",
+      "splinting and casting"
+    ],
+    "experience_years": 6,
+    "shift": "OPD & ER Support",
+    "status": "Available",
+    "current_location": "Ortho OPD 1 (1st Floor)",
+    "extension": "2314"
+  },
+  {
+    "doctor_id": "DOC-110",
+    "name": "Dr. Sneha Patil",
+    "specialty": "General Surgery",
+    "sub_specialty": "Blunt Abdominal Trauma, Acute Abdomen & Soft Tissue Lacerations",
+    "conditions_handled": [
+      "internal abdominal bleeding",
+      "acute appendicitis",
+      "deep lacerations requiring suturing",
+      "intestinal obstruction",
+      "hernia strangulation"
+    ],
+    "experience_years": 14,
+    "shift": "Day & Emergency Surgery",
+    "status": "Available",
+    "current_location": "Surgical OPD 4 (1st Floor)",
+    "extension": "2208"
+  },
+  {
+    "doctor_id": "DOC-111",
+    "name": "Dr. Farhan Shaikh",
+    "specialty": "General Surgery",
+    "sub_specialty": "Laparoscopic & Hepatobiliary Emergency Surgery",
+    "conditions_handled": [
+      "acute cholecystitis",
+      "perforated ulcer",
+      "peritonitis",
+      "abscess drainage"
+    ],
+    "experience_years": 9,
+    "shift": "Night On-Call",
+    "status": "Available",
+    "current_location": "OT-1 (2nd Floor)",
+    "extension": "2211"
+  },
+  {
+    "doctor_id": "DOC-112",
+    "name": "Dr. Pooja Deshpande",
+    "specialty": "Pulmonology & Respiratory Medicine",
+    "sub_specialty": "Acute Asthma, COPD Exacerbation & Respiratory Failure",
+    "conditions_handled": [
+      "severe wheezing",
+      "low SpO2 hypoxia",
+      "pneumonia",
+      "pneumothorax",
+      "smoke inhalation"
+    ],
+    "experience_years": 11,
+    "shift": "Day & ICU Consult",
+    "status": "Available",
+    "current_location": "Pulmonary Clinic (1st Floor)",
+    "extension": "2601"
+  },
+  {
+    "doctor_id": "DOC-113",
+    "name": "Dr. Rajeshwar Iyer",
+    "specialty": "Critical Care & Anesthesiology",
+    "sub_specialty": "Airway Management, Mechanical Ventilation & Septic Shock",
+    "conditions_handled": [
+      "respiratory arrest",
+      "difficult airway intubation",
+      "anaphylactic shock",
+      "multi-organ failure",
+      "hemodynamic collapse"
+    ],
+    "experience_years": 15,
+    "shift": "24x7 ICU Intensivist",
+    "status": "Available",
+    "current_location": "Medical ICU (4th Floor)",
+    "extension": "2450"
+  },
+  {
+    "doctor_id": "DOC-114",
+    "name": "Dr. Kavita Kulkarni",
+    "specialty": "Pediatrics & Neonatology",
+    "sub_specialty": "Pediatric Emergencies, Febrile Seizures & Infant Respiratory Distress",
+    "conditions_handled": [
+      "child high fever",
+      "pediatric seizures",
+      "infant dehydration",
+      "accidental ingestion in children",
+      "pediatric asthma"
+    ],
+    "experience_years": 13,
+    "shift": "Day & PICU On-Call",
+    "status": "Available",
+    "current_location": "Pediatric Ward & PICU (3rd Floor)",
+    "extension": "2701"
+  },
+  {
+    "doctor_id": "DOC-115",
+    "name": "Dr. Neha Bhosale",
+    "specialty": "Obstetrics & Gynecology",
+    "sub_specialty": "High-Risk Pregnancy, Eclampsia & Obstetric Hemorrhage",
+    "conditions_handled": [
+      "pregnant patient bleeding",
+      "pre-eclampsia/seizures in pregnancy",
+      "ectopic pregnancy pain",
+      "acute pelvic pain",
+      "emergency labor"
+    ],
+    "experience_years": 12,
+    "shift": "24x7 Labor Room Rotation",
+    "status": "Available",
+    "current_location": "Maternity & Labor Suite (3rd Floor)",
+    "extension": "2801"
+  },
+  {
+    "doctor_id": "DOC-116",
+    "name": "Dr. Amitabh Joshi",
+    "specialty": "Internal Medicine",
+    "sub_specialty": "Infectious Diseases, Diabetic Emergencies & Hypertension",
+    "conditions_handled": [
+      "diabetic ketoacidosis (DKA)",
+      "hypoglycemia",
+      "dengue/malaria fever",
+      "uncontrolled hypertension",
+      "general weakness and syncope"
+    ],
+    "experience_years": 17,
+    "shift": "Day OPD & Ward",
+    "status": "Available",
+    "current_location": "Medicine OPD 1 (1st Floor)",
+    "extension": "2150"
+  },
+  {
+    "doctor_id": "DOC-117",
+    "name": "Dr. Manish Tiwari",
+    "specialty": "Toxicology & Poison Control",
+    "sub_specialty": "Snakebite Envenomation, Drug Overdose & Chemical Poisoning",
+    "conditions_handled": [
+      "snakebite",
+      "scorpion sting",
+      "pesticide/organophosphate ingestion",
+      "drug overdose",
+      "food/chemical poisoning"
+    ],
+    "experience_years": 10,
+    "shift": "24x7 ER Toxicology Consult",
+    "status": "Available",
+    "current_location": "ER Toxicology Bay (Ground Floor)",
+    "extension": "2115"
+  },
+  {
+    "doctor_id": "DOC-118",
+    "name": "Dr. Shruti Gokhale",
+    "specialty": "Gastroenterology",
+    "sub_specialty": "GI Bleeding, Acute Pancreatitis & Severe Vomiting",
+    "conditions_handled": [
+      "hematemesis (vomiting blood)",
+      "melena",
+      "acute pancreatitis",
+      "severe gastritis",
+      "jaundice with abdominal pain"
+    ],
+    "experience_years": 11,
+    "shift": "Day Endoscopy & OPD",
+    "status": "Available",
+    "current_location": "Endoscopy Suite (2nd Floor)",
+    "extension": "2620"
+  },
+  {
+    "doctor_id": "DOC-119",
+    "name": "Dr. Pranav Kamat",
+    "specialty": "ENT (Otolaryngology)",
+    "sub_specialty": "Airway Foreign Body, Severe Epistaxis & Acute Vertigo",
+    "conditions_handled": [
+      "uncontrolled nosebleed",
+      "fishbone/foreign body in throat",
+      "ear trauma",
+      "peritonsillar abscess",
+      "acute labyrinthitis"
+    ],
+    "experience_years": 9,
+    "shift": "Day OPD & Emergency",
+    "status": "Available",
+    "current_location": "ENT OPD 3 (1st Floor)",
+    "extension": "2640"
+  },
+  {
+    "doctor_id": "DOC-120",
+    "name": "Dr. Rashmi Chitale",
+    "specialty": "Ophthalmology",
+    "sub_specialty": "Ocular Trauma, Chemical Eye Burns & Acute Vision Loss",
+    "conditions_handled": [
+      "chemical splash in eye",
+      "penetrating eye injury",
+      "sudden painless vision loss",
+      "acute angle-closure glaucoma"
+    ],
+    "experience_years": 8,
+    "shift": "Day OPD & On-Call",
+    "status": "Available",
+    "current_location": "Eye Clinic (1st Floor)",
+    "extension": "2660"
+  },
+  {
+    "doctor_id": "DOC-121",
+    "name": "Dr. Sameer Kulkarni",
+    "specialty": "Urology",
+    "sub_specialty": "Renal Colic, Testicular Torsion & Acute Urinary Retention",
+    "conditions_handled": [
+      "severe flank pain (kidney stone)",
+      "acute urinary retention",
+      "hematuria",
+      "testicular torsion"
+    ],
+    "experience_years": 12,
+    "shift": "Day & Surgical On-Call",
+    "status": "Available",
+    "current_location": "Urology OPD 2 (1st Floor)",
+    "extension": "2680"
+  },
+  {
+    "doctor_id": "DOC-122",
+    "name": "Dr. Tanvi Patwardhan",
+    "specialty": "Psychiatry & Behavioral Crisis",
+    "sub_specialty": "Acute Panic Attack, Suicidal Ideation & Acute Psychosis",
+    "conditions_handled": [
+      "severe panic/hyperventilation",
+      "self-harm risk",
+      "acute agitation",
+      "substance withdrawal delirium"
+    ],
+    "experience_years": 10,
+    "shift": "Day & Crisis On-Call",
+    "status": "Available",
+    "current_location": "Behavioral Health Wing (4th Floor)",
+    "extension": "2750"
+  },
+  {
+    "doctor_id": "DOC-123",
+    "name": "Dr. Harish Menon",
+    "specialty": "Burns & Plastic Reconstructive Surgery",
+    "sub_specialty": "Thermal/Electrical Burns, Facial Lacerations & Hand Trauma",
+    "conditions_handled": [
+      "fire/scald burns",
+      "electrical shock burn",
+      "deep facial cut",
+      "amputated/crushed finger"
+    ],
+    "experience_years": 14,
+    "shift": "24x7 Burns Unit On-Call",
+    "status": "Available",
+    "current_location": "Burns & Trauma Unit (3rd Floor)",
+    "extension": "2350"
+  },
+  {
+    "doctor_id": "DOC-124",
+    "name": "Dr. Madhuri Joshi",
+    "specialty": "Nephrology",
+    "sub_specialty": "Acute Kidney Injury, Electrolyte Imbalance & Emergency Dialysis",
+    "conditions_handled": [
+      "severe hyperkalemia",
+      "fluid overload in dialysis patient",
+      "anuria",
+      "uremic encephalopathy"
+    ],
+    "experience_years": 13,
+    "shift": "Day & Dialysis Unit",
+    "status": "Available",
+    "current_location": "Dialysis Center (2nd Floor)",
+    "extension": "2480"
+  },
+  {
+    "doctor_id": "DOC-125",
+    "name": "Dr. Umesh Chavan",
+    "role": "Doctor",
+    "specialty": "Cardiology",
+    "sub_specialty": "Trauma Stabilization",
+    "conditions_handled": [],
+    "experience_years": 9,
+    "shift": "Day Rotation",
+    "status": "Available",
+    "current_location": "ER Bay 1",
+    "extension": "2499"
+  }
+]
